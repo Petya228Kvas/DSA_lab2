@@ -16,30 +16,35 @@ double get_t(struct timespec start, struct timespec end) {
     long long total_ns = seconds * 1000000000LL + nanoseconds;
 
     // Возвращаем микросекунды
-    return (double)total_ns / 1000.0;
+    return (double)total_ns / 1000000000.0;
 }
-uint32_t getrand(int min, int max)
+int32_t getrand(int min, int max)
 {
-    return (uint32_t)rand() / (RAND_MAX + 1.0) * (max - min) + min;
+    return (int32_t)rand() / (RAND_MAX + 1.0) * (max - min) + min;
 }
-void in(uint32_t *arr, int n){
+void in(int32_t *arr, int n){
     for(int i = 0; i <n; i++){
-        arr[i]=getrand(0, VAL);
+        arr[i]=getrand(-VAL, VAL);
     }
 }
 
-void heap(uint32_t *a, int n){
-    for(int i=n/2-1; i >=0; i--) heapify(a,n,i);
+void heap(int32_t *a, int n){
+    for(int i=n/2-1; i >=0; i--) heapify(a,n,i);//__n__ в аргументе(O(n)) строим бинарную кучу
 
     for(int i = n-1; i>=0; i--){
         int temp = a[i];
         a[i]= a[0];
         a[0] = temp;
-        heapify(a, i, 0);
+        heapify(a, i, 0);//извлекаем, ставим макс-й на верх О(logi) (восстановление структуры кучи)
+// В общей сложности О(nlogn)
+
     }
 
 }
-void heapify(uint32_t *a, int n, int i){
+
+
+void heapify(int32_t *a, int n, int i){//Не уст-иво, На месте, не адаптивен, на сравнениях, ча    стичная рекурсия, детерминирован
+
     int larg = i;
     int l = 2*i+1;
     int r = 2*i+2;
@@ -51,11 +56,12 @@ void heapify(uint32_t *a, int n, int i){
         a[i] = a[larg];
         a[larg] = temp;
 
-        heapify(a, n, larg);
-    }
+        heapify(a, n, larg);//из-за рекурсии сложность по памяти O(logn)
+    }//потому что мы спускаемся на один уровень кучи, а это log2(n)
 }
 
-void bubble(uint32_t *a, int n){
+void bubble(int32_t *a, int n){//Уст-во, На месте, Адаптивен, на сравнениях, не рекурсивен, де    терм-ан       
+
     bool swapped = true;
     while(swapped){
         swapped = false;
@@ -72,10 +78,11 @@ void bubble(uint32_t *a, int n){
     }
 }
 
-void counting(uint32_t *a, uint32_t *b, int n, int k){
-    uint32_t *count = (uint32_t*)malloc(sizeof(uint32_t)*k);
+void counting(int32_t *a, int32_t *b, int n, int32_t k){//Устойчивая, детермин-но
+    
+    int32_t *count = (int32_t*)calloc(k, sizeof(int32_t));
     int i;
-    for(i=0; i<k;i++) count[i]=0;
+
     for(i=0; i<n; i++) count[a[i]]++;
     for(i=1; i<k; i++) count[i] += count[i-1];
     for(i=n-1; i>=0; i--){ 
@@ -87,7 +94,7 @@ void counting(uint32_t *a, uint32_t *b, int n, int k){
 }
 
 
-void merge_sort(uint32_t *arr, int l, int r){
+void merge_sort(int32_t *arr, int l, int r){
     if(l<r){
         int m = l+(r-l)/2; //середину массива ищем
         merge_sort(arr, l, m);//сортировка левой
@@ -96,12 +103,13 @@ void merge_sort(uint32_t *arr, int l, int r){
     }
 
 }
-void merge(uint32_t *arr, int l, int m, int r) {
+
+void merge(int32_t *arr, int l, int m, int r) {  //каждая операция слияния занимает линейное время и по скольку массив разделяется logn, то nlogn
     int i, j, k;
     int n1 = m-l+1;
     int n2 = r-m;
-    uint32_t *L = (uint32_t*)malloc(n1*sizeof(uint32_t));
-    uint32_t *R = (uint32_t*)malloc(n2*sizeof(uint32_t));
+    int32_t *L = (int32_t*)malloc(n1*sizeof(int32_t));
+    int32_t *R = (int32_t*)malloc(n2*sizeof(int32_t));
 
     // Копирование данных во временные массивы
     for (i=0; i<n1; i++) L[i]=arr[l+i];
@@ -131,9 +139,9 @@ void merge(uint32_t *arr, int l, int m, int r) {
     free(L); 
     free(R);
 }
-void print_a(uint32_t *arr, int n){
+void print_a(int32_t *arr, int n){
     for(int i = 0; i<n; i++){
-        printf("%u  ", arr[i]);
+        printf("%d  ", arr[i]);
     }
 }
 
